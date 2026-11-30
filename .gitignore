@@ -4,8 +4,6 @@ nutrition-sauce-server
 
 # Dependências Go
 vendor/
-*.mod
-*.sum
 
 # Logs e temp
 *.log
