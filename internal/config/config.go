@@ -3,9 +3,10 @@ package config
 import (
 	"fmt"
 	"net"
-	"os"
 	"strconv"
 	"strings"
+
+	"github.com/caarlos0/env/v11"
 )
 
 // Transport identifies the MCP transport used by the server.
@@ -16,41 +17,18 @@ const (
 	TransportStreamableHTTP Transport = "streamable-http"
 )
 
-const (
-	envTransport   = "NUTRITION_SAUCE_TRANSPORT"
-	envHTTPAddress = "NUTRITION_SAUCE_HTTP_ADDRESS"
-	envDatasetPath = "NUTRITION_SAUCE_DATASET_PATH"
-
-	defaultTransport   = TransportStdio
-	defaultHTTPAddress = "127.0.0.1:8080"
-	defaultDatasetPath = "data/food.json"
-)
-
 // Config contains the server transport and catalog settings.
 type Config struct {
-	Transport   Transport
-	HTTPAddress string
-	DatasetPath string
+	Transport   Transport `env:"NUTRITION_SAUCE_TRANSPORT" envDefault:"stdio"`
+	HTTPAddress string    `env:"NUTRITION_SAUCE_HTTP_ADDRESS" envDefault:"127.0.0.1:8080"`
+	DatasetPath string    `env:"NUTRITION_SAUCE_DATASET_PATH" envDefault:"data/food.json"`
 }
 
 // Load reads configuration from environment variables and applies defaults.
-// The supported variables are NUTRITION_SAUCE_TRANSPORT,
-// NUTRITION_SAUCE_HTTP_ADDRESS, and NUTRITION_SAUCE_DATASET_PATH.
 func Load() (Config, error) {
-	config := Config{
-		Transport:   defaultTransport,
-		HTTPAddress: defaultHTTPAddress,
-		DatasetPath: defaultDatasetPath,
-	}
-
-	if value := strings.TrimSpace(os.Getenv(envTransport)); value != "" {
-		config.Transport = Transport(value)
-	}
-	if value := strings.TrimSpace(os.Getenv(envHTTPAddress)); value != "" {
-		config.HTTPAddress = value
-	}
-	if value := strings.TrimSpace(os.Getenv(envDatasetPath)); value != "" {
-		config.DatasetPath = value
+	var config Config
+	if err := env.Parse(&config); err != nil {
+		return Config{}, fmt.Errorf("parse environment configuration: %w", err)
 	}
 
 	if err := config.Validate(); err != nil {
