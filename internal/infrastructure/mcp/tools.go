@@ -76,7 +76,7 @@ func RegisterFoodTools(server *mcpsdk.Server, catalog *applicationfood.Catalog) 
 			return nil, searchFoodsOutput{}, safeToolError(err)
 		}
 		return nil, searchFoodsOutput{
-			Items:  page.Items,
+			Items:  normalizeFoods(page.Items),
 			Total:  page.Total,
 			Limit:  page.Limit,
 			Offset: page.Offset,
@@ -97,7 +97,7 @@ func RegisterFoodTools(server *mcpsdk.Server, catalog *applicationfood.Catalog) 
 		if err != nil {
 			return nil, getFoodOutput{}, safeToolError(err)
 		}
-		return nil, getFoodOutput{Food: item}, nil
+		return nil, getFoodOutput{Food: normalizeFood(item)}, nil
 	})
 
 	mcpsdk.AddTool(server, &mcpsdk.Tool{
@@ -111,6 +111,34 @@ func RegisterFoodTools(server *mcpsdk.Server, catalog *applicationfood.Catalog) 
 		}
 		return nil, listCategoriesOutput{Categories: categories}, nil
 	})
+}
+
+
+func normalizeFoods(items []domainfood.Food) []domainfood.Food {
+	normalized := make([]domainfood.Food, len(items))
+	for i, item := range items {
+		normalized[i] = normalizeFood(item)
+	}
+	return normalized
+}
+
+func normalizeFood(item domainfood.Food) domainfood.Food {
+	if item.AlternativeNames == nil {
+		item.AlternativeNames = []string{}
+	}
+	if item.Tags == nil {
+		item.Tags = []string{}
+	}
+	if item.AllergenInfo == nil {
+		item.AllergenInfo = []string{}
+	}
+	if item.Names == nil {
+		item.Names = domainfood.Names{}
+	}
+	if item.Nutrients == nil {
+		item.Nutrients = domainfood.Nutrients{}
+	}
+	return item
 }
 
 func objectSchema(properties map[string]any, required ...string) map[string]any {
