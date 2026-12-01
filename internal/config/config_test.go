@@ -49,36 +49,36 @@ func TestLoadUsesEnvironment(t *testing.T) {
 
 func TestConfigValidate(t *testing.T) {
 	tests := []struct {
-		name   string
-		config Config
+		name    string
+		config  Config
 		wantErr string
 	}{
 		{
-			name: "stdio",
+			name:   "stdio",
 			config: Config{Transport: TransportStdio, HTTPAddress: "127.0.0.1:8080", DatasetPath: "data/food.json"},
 		},
 		{
-			name: "streamable http",
+			name:   "streamable http",
 			config: Config{Transport: TransportStreamableHTTP, HTTPAddress: "localhost:8080", DatasetPath: "data/food.json"},
 		},
 		{
-			name: "unsupported transport",
-			config: Config{Transport: "websocket", HTTPAddress: "localhost:8080", DatasetPath: "data/food.json"},
+			name:    "unsupported transport",
+			config:  Config{Transport: "websocket", HTTPAddress: "localhost:8080", DatasetPath: "data/food.json"},
 			wantErr: "unsupported MCP transport",
 		},
 		{
-			name: "missing dataset",
-			config: Config{Transport: TransportStdio, HTTPAddress: "localhost:8080"},
+			name:    "missing dataset",
+			config:  Config{Transport: TransportStdio, HTTPAddress: "localhost:8080"},
 			wantErr: "dataset path is required",
 		},
 		{
-			name: "malformed address",
-			config: Config{Transport: TransportStdio, HTTPAddress: "localhost", DatasetPath: "data/food.json"},
+			name:    "malformed address",
+			config:  Config{Transport: TransportStdio, HTTPAddress: "localhost", DatasetPath: "data/food.json"},
 			wantErr: "invalid HTTP listen address",
 		},
 		{
-			name: "invalid port",
-			config: Config{Transport: TransportStdio, HTTPAddress: "localhost:70000", DatasetPath: "data/food.json"},
+			name:    "invalid port",
+			config:  Config{Transport: TransportStdio, HTTPAddress: "localhost:70000", DatasetPath: "data/food.json"},
 			wantErr: "invalid port",
 		},
 	}
