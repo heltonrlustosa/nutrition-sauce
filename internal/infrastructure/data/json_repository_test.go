@@ -24,12 +24,16 @@ func writeFoodFixture(t *testing.T, foods []food.Food) string {
 }
 
 func sampleFood(id, name, category string) food.Food {
+	alternativeNames := []string{}
+	if name == "Rice" {
+		alternativeNames = []string{"brown rice"}
+	}
 	zero := 0.0
 	value := 12.5
 	return food.Food{
 		ID:               id,
 		CanonicalName:    name,
-		AlternativeNames: []string{"brown rice"},
+		AlternativeNames: alternativeNames,
 		Category:         category,
 		Tags:             []string{"whole-grain"},
 		AllergenInfo:     []string{},
