@@ -40,10 +40,10 @@ func sampleFood(id, name, category string) food.Food {
 		Names:            food.Names{"pt-BR": "arroz"},
 		Nutrients: food.Nutrients{
 			"protein": {
-				Label: "Protein",
-				Unit:  "g",
-				TACO:  &value,
-				USDA:  nil,
+				Label:  "Protein",
+				Unit:   "g",
+				TACO:   &value,
+				USDA:   nil,
 				Outros: &zero,
 			},
 		},
