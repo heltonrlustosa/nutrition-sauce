@@ -34,6 +34,12 @@ func TestRegisterFoodToolsContracts(t *testing.T) {
  require.NoError(t,err)
  defer session.Close()
 
+ listed,err:=session.ListTools(ctx,&mcpsdk.ListToolsParams{})
+ require.NoError(t,err)
+ names:=make([]string,0,len(listed.Tools))
+ for _,tool:=range listed.Tools { names=append(names,tool.Name); require.NotNil(t,tool.InputSchema) }
+ require.ElementsMatch(t,[]string{"search_foods","get_food","list_categories"},names)
+
  for _,name:=range []string{"search_foods","get_food","list_categories"} {
   result,err:=session.CallTool(ctx,&mcpsdk.CallToolParams{Name:name,Arguments:map[string]any{}})
   if name=="get_food" { result,err=session.CallTool(ctx,&mcpsdk.CallToolParams{Name:name,Arguments:map[string]any{"id":"rice"}}) }
@@ -49,4 +55,8 @@ func TestRegisterFoodToolsContracts(t *testing.T) {
  require.True(t,strings.Contains(text.Text,"protein"))
  require.True(t,strings.Contains(text.Text,"taco"))
  require.True(t,strings.Contains(text.Text,"0"))
+
+ invalid,err:=session.CallTool(ctx,&mcpsdk.CallToolParams{Name:"get_food",Arguments:map[string]any{}})
+ require.NoError(t,err)
+ require.True(t,invalid.IsError)
 }
