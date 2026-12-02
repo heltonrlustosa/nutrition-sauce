@@ -1,253 +1,158 @@
-# 🥗 Nutrition Sauce - Food & Nutrition Data Server for AI Agents
+# Nutrition Sauce MCP Server
 
-<div align="center">
+Nutrition Sauce is a read-only [Model Context Protocol (MCP)](https://modelcontextprotocol.io/) server that exposes the food catalog in `data/food.json` to compatible AI clients. It loads and validates the JSON catalog at startup, then serves search, food lookup, and category listing tools.
 
-An [MCP](https://modelcontextprotocol.io/) server written in Go that provides comprehensive food and nutrition data to AI agents.
+The server performs direct catalog lookup. It does not use retrieval-augmented generation (RAG), calculate nutrition values, convert units, or produce nutrition recommendations. Nutrient values and their source attribution are returned as stored in the dataset.
 
-[![Go Version](https://img.shields.io/badge/Go-1.20+-blue)](https://go.dev/)
-[![License](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
-[![Build Status](https://img.shields.io/badge/build-passing-brightgreen)]()
+## Requirements
 
-</div>
+- Go 1.27.3 or newer (the minimum version declared by `go.mod`)
+- A compatible MCP client for interactive use
 
----
+## Build and run
 
-## 📖 Overview
-
-**Nutrition Sauce MCP** is an MCP server designed to provide AI agents with rich, structured nutritional information about foods and dishes. Whether your agent needs to calculate calorie content, analyze macros, or suggest healthy alternatives, this server acts as a reliable knowledge source for food and nutrition queries.
-
-### What It Does
-
-- ✅ Provides nutritional data (calories, proteins, carbs, fats, vitamins, minerals)
-- ✅ Supports various food items from different cuisine types
-- ✅ Compatible with the Model Context Protocol standard
-- ✅ Built with Go for performance and reliability
-
----
-
-## 🚀 Features
-
-| Feature | Description |
-|---------|-------------|
-| **Nutritional Data** | Complete macronutrient and micronutrient information |
-| **Food Search** | Search by name, category, or specific nutrients |
-| **Unit Conversion** | Flexible serving size and unit handling |
-| **Structured Output** | MCP-compliant responses for easy agent parsing |
-
----
-
-## 📦 Installation
-
-### Prerequisites
-
-- Go 1.20 or higher
-- A compatible MCP client (e.g., [Smolagents](https://github.com/huggingface/smolagents))
-
-### Quick Start
+From the repository root:
 
 ```bash
-# Clone the repository
-git clone https://github.com/your-org/nutrition-sauce.git
-cd nutrition-sauce
-
-# Build the server
-go build -o nutrition-sauce-server main.go
-
-# Run as standalone (optional)
-./nutrition-sauce-server --config config/config.yaml
-```
-
-### Using with an MCP Client
-
-If you're using a compatible AI agent framework:
-
-```bash
-# Configure your MCP client to point to this server
-{
-  "mcpServers": {
-    "nutrition-sauce": {
-      "command": "./nutrition-sauce-server",
-      "config": {
-        "apiEndpoint": "http://localhost:8080"
-      }
-    }
-  }
-}
-```
-
----
-
-## 🛠️ Usage Examples
-
-### Example Query
-
-**Agent Query:**  
-> "What are the nutritional facts of Gorgonzola cheese?"
-
-**Server Response:**
-```json
-{
-  "food": {
-    "name": "Gorgonzola cheese",
-    "category": "dairy",
-    "base_amount": 22.66,
-  },
-  "nutrition": {
-    "calories": 239,
-    "macronutrients": {
-      "protein": 27.5,   // g
-      "carbohydrates": 0,      // g
-      "fat": 13.6           // g
-    },
-    "micronutrients": {
-      "sodium": 94,       // mg
-      "potassium": 256,    // mg
-      "iron": 1.1          // mg
-    }
-  },
-  "tags": ["high-protein", "low-carb"]
-}
-```
-
----
-
-## ⚙️ Configuration
-
-The server can be configured using a JSON config file:
-
-```yaml
-# config/config.yaml
-server:
-  host: "127.0.0.1"
-  port: 8080
-  debug: false
-
-data_source:
-  type: "local"
-  path: "./data/nutrition_data.json"
-```
-
----
-
-## 📁 Project Structure
-
-```
-├── main.go                    # Application entry point
-├── go.mod                     # Go module definition
-│
-├── cmd/                       # Entry points
-│   └── nutrition-sauce/
-│       └── main.go            # Server bootstrap with DI
-│
-├── internal/                  # Private application code
-│   ├── domain/                # Domain layer - business logic & entities
-│   │   ├── food/              # Food entity and domain interfaces
-│   │   │   ├── food.go        # Food entity model
-│   │   │   └── food_repo.go   # FoodRepository interface
-│   │   └── nutrition/         # Nutrition calculation domain
-│   │       └── nutrition_calc.go  # NutritionCalculator interface
-│   │
-│   ├── application/           # Use case layer (application logic)
-│   │   └── usecases/
-│   │       └── food_search_usecase.go
-│   │
-│   └── infrastructure/       # Implementation layer
-│       ├── data/              # Data access implementations
-│       │   └── json_repository.go  # JSON database abstraction
-│       │
-│       └── mcp/               # MCP protocol implementation
-│           ├── server.go      # MCP server implementation
-│           ├── transport.go   # HTTP/WebSocket transport
-│           └── handler.go     # JSON request/response handlers
-│
-├── config/                    # Configuration files
-│   ├── config.yaml            # Server configuration
-│   └── .env.example           # Environment variables template
-│
-├── docs/                      # Documentation
-│   ├── adr/                   # Architecture Decision Records
-│   │   ├── 001-platform-and-architecture.md
-│   │   └── 002-data-storage.md
-│   │
-│   └── assets/                # Diagrams and visual assets
-│       └── diagrams/          # Architecture diagrams
-│           ├── clean-arch.svg
-│           ├── sequence-diagram.mmd
-│           ├── component-diagram.mmd
-│           └── system-overview.mmd
-│
-├── scripts/                   # Build/test utilities
-│   ├── build.sh               # Build script
-│   └── test.sh                # Test runner script
-│
-└── .gitignore                 # Git ignore rules
-```
-
----
-
-## 🔧 Development
-
-### Setting up the development environment
-
-```bash
-# Install Go dependencies
 go mod download
-
-# Run with debugging enabled
-go run -race main.go --debug
-
-# Build for production
-CGO_ENABLED=0 go build -ldflags="-s -w" -o nutrition-sauce-server
+go test ./...
+go build -o nutrition-sauce-server ./cmd/nutrition-sauce
 ```
 
----
+The default transport is STDIO, which is appropriate when an MCP client launches the server as a local process. Run it from the repository root so the default relative dataset path resolves:
 
-## 📚 API Reference
+```bash
+./nutrition-sauce-server
+```
 
-| Method | Endpoint | Description |
-|--------|----------|-------------|
-| GET | `/api/v1/food/search` | Search for food items |
-| GET | `/api/v1/food/{id}` | Get detailed nutrition info |
-| GET | `/api/v1/categories` | List all food categories |
+The process waits for MCP messages on standard input and writes protocol messages to standard output. Do not use standard output for application logs when running over STDIO.
 
----
+### Connect with Codex
 
-## 🤝 Contributing
+Build the executable as shown above, then add a local STDIO server entry to `~/.codex/config.toml`. Replace the example paths with the absolute paths on your machine:
 
-Contributions are welcome! Please follow these steps:
+```toml
+[mcp_servers.nutrition-sauce]
+command = "/absolute/path/to/nutrition-sauce-server"
+args = []
+cwd = "/absolute/path/to/nutrition-sauce"
+startup_timeout_sec = 30
 
-1. Fork the repository
-2. Create a feature branch (`git checkout -b feature/amazing-feature`)
-3. Commit your changes (`git commit -m 'Add amazing feature'`)
-4. Push to the branch (`git push origin feature/amazing-feature`)
-5. Open a Pull Request
+[mcp_servers.nutrition-sauce.env]
+NUTRITION_SAUCE_TRANSPORT = "stdio"
+NUTRITION_SAUCE_DATASET_PATH = "/absolute/path/to/nutrition-sauce/data/food.json"
+```
 
----
+Save the configuration and restart Codex. Use `/mcp` in the composer to confirm the server is connected and its tools are available.
 
-## 📄 License
+### Streamable HTTP
 
-This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
+For local HTTP testing, start the server with:
 
----
+```bash
+NUTRITION_SAUCE_TRANSPORT=streamable-http \
+NUTRITION_SAUCE_HTTP_ADDRESS=127.0.0.1:8080 \
+NUTRITION_SAUCE_DATASET_PATH=data/food.json \
+./nutrition-sauce-server
+```
 
-## 🔗 Resources
+The MCP endpoint is `http://127.0.0.1:8080/mcp`. The implementation currently does not authenticate HTTP requests; keep the listener on loopback and do not expose it to a network.
 
-- [Model Context Protocol Documentation](https://modelcontextprotocol.io/)
-- [Go Project Guidelines](https://go.dev/doc/projects)
-- **Nutrition Sauce Platform** - Reference platform for nutrition data
+## Configuration
 
----
+Configuration is read from environment variables:
 
-## 📧 Support & Contact
+| Variable | Default | Description |
+| --- | --- | --- |
+| `NUTRITION_SAUCE_TRANSPORT` | `stdio` | `stdio` or `streamable-http` |
+| `NUTRITION_SAUCE_HTTP_ADDRESS` | `127.0.0.1:8080` | Listen address used by Streamable HTTP |
+| `NUTRITION_SAUCE_DATASET_PATH` | `data/food.json` | Path to the JSON catalog, relative to the process working directory unless absolute |
 
-For questions, issues, or feature requests:
+The server rejects unsupported transports, empty dataset paths, and invalid HTTP addresses or ports during configuration loading.
 
-- GitHub Issues: [Open an issue](https://github.com/your-org/nutrition-sauce/issues)
+## MCP tools
 
----
+### `search_foods`
 
-<div align="center">
+Search by a case-insensitive substring of the canonical name, alternative names, or localized names. The optional category filter is an exact match.
 
-**Made with ❤️ for AI developers**
+Input:
 
-</div>
+| Field | Type | Required | Rules |
+| --- | --- | --- | --- |
+| `query` | string | No | Name text to search; omitted or empty returns all foods matching the category |
+| `category` | string | No | Exact category value |
+| `limit` | integer | No | 1–100 when supplied; defaults to 20 |
+| `offset` | integer | No | Zero or greater; defaults to 0 |
+
+Output has `items`, `total`, `limit`, and `offset`. Results are ordered by canonical name and then ID, so pages are stable for the same catalog.
+
+### `get_food`
+
+Input: `id` (required string). Output: an object with a `food` field containing the matching catalog record. An unknown ID returns a `food not found` tool error.
+
+### `list_categories`
+
+Takes no input. Returns the distinct categories in alphabetical order.
+
+## Food and nutrient data
+
+Each record in the top-level `foods` array includes its ID, source ID, canonical name, alternative names, category, source group, serving size, base amount, tags, allergen information, nutrients, source status, and localized names.
+
+Each nutrient is keyed by a dataset nutrient identifier and contains a display `label`, `unit`, and source values named `taco`, `usda`, and `outros`. A source value is either a number or `null`:
+
+- `null` means that source has no recorded value for the nutrient.
+- `0` is a recorded numeric value and is distinct from `null`.
+
+The server returns these source values without calculating per-serving amounts, filling missing values, reconciling sources, or converting units. `base_amount` and `serving_size` are metadata from the record; the server does not use them to scale nutrient values.
+
+## Project structure
+
+```text
+.
+├── cmd/
+│   └── nutrition-sauce/
+│       └── main.go                         Application entry point and dependency wiring
+├── data/
+│   └── food.json                            Source catalog
+├── docs/
+│   ├── adr/                                 Architecture decision records
+│   └── assets/
+│       └── diagrams/                        Mermaid architecture diagrams
+├── internal/
+│   ├── application/
+│   │   └── food/
+│   │       ├── catalog.go                   Catalog search and lookup use cases
+│   │       └── catalog_test.go              Application tests
+│   ├── config/
+│   │   └── config.go                        Environment configuration and validation
+│   ├── domain/
+│   │   └── food/
+│   │       ├── food.go                      Food and nutrient types
+│   │       └── repository.go                Catalog repository interface
+│   └── infrastructure/
+│       ├── data/
+│       │   └── json_repository.go           JSON loading, validation, and in-memory search
+│       └── mcp/
+│           ├── tools.go                     MCP tool definitions and handlers
+│           └── transports.go                STDIO and Streamable HTTP transports
+├── go.mod                                   Go module and dependencies
+└── README.md                                Project documentation
+```
+
+The dependency direction follows Clean Architecture: the domain defines catalog types and the repository interface; the application layer implements catalog use cases; infrastructure provides JSON and MCP adapters; `cmd/nutrition-sauce` wires them together.
+
+## Development
+
+Run the Go test suite and build from the repository root:
+
+```bash
+go test ./...
+go build ./...
+```
+
+Architecture decisions are documented in [`docs/adr/`](docs/adr/), and diagrams are stored in [`docs/assets/diagrams/`](docs/assets/diagrams/).
+
+## License
+
+This project is licensed under the MIT License. See [LICENSE](LICENSE).
